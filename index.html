@@ -71,6 +71,24 @@
   .stars svg:nth-child(2){transform:translateY(-10px)}
   .stars .off path{fill:#2a1320;stroke:#6a3a4a}
   #resMsg{font-size:16px;margin:0 0 16px;opacity:.95}
+  .sectionHead{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px;font-weight:900;font-size:15px}
+  .sectionHead span:last-child{color:var(--gold)}
+  .levels{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+  .lv{aspect-ratio:1;border-radius:14px;border:2px solid #8a4a60;background:linear-gradient(#6a3450,#3b1a29);color:var(--cream);font:inherit;font-weight:900;font-size:20px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0;cursor:pointer;box-shadow:0 3px 0 #1a0b13}
+  .lv small{font-size:10px;letter-spacing:1px;color:var(--gold);line-height:1;min-height:10px}
+  .lv.cur{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,200,60,.3),0 3px 0 #1a0b13}
+  .lv.locked{opacity:.4;cursor:default}
+  .lv:active:not(.locked){transform:translateY(2px)}
+  details.how{margin-top:14px;text-align:left}
+  details.how summary{cursor:pointer;font-weight:800;list-style:none;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.2)}
+  details.how summary::-webkit-details-marker{display:none}
+  details.how summary::after{content:' ▾';opacity:.7}
+  details.how[open] summary{margin-bottom:10px}
+  details.how .howto{margin:0}
+  .linkbtn{background:none;border:none;color:var(--cream);opacity:.65;font:inherit;font-size:13px;margin-top:12px;text-decoration:underline;cursor:pointer;padding:6px}
+  .tool.pulse{animation:toolPulse .7s infinite alternate}
+  @keyframes toolPulse{to{box-shadow:0 0 22px rgba(255,200,60,.95),0 3px 0 #1a0b13;border-color:#ffc83d}}
   @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important} }
 </style>
 </head>
@@ -85,7 +103,7 @@
   <div id="tools">
     <button class="tool" id="hammerBtn" aria-label="Kazma: bir taşı ya da kayaları kır"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M6 25 19 12" stroke="#a0643a" stroke-width="4" stroke-linecap="round"/><path d="M11 6c6-3 13-1 16 5-4-2-8-2-11 0z" fill="#cfd6e6" stroke="#5a6070" stroke-width="1.2"/><path d="M11 6c-3 4-3 8-1 11 0-4 2-7 6-9z" fill="#aeb6c8" stroke="#5a6070" stroke-width="1.2"/></svg><span class="badge" id="hammerCount">3</span></button>
     <button class="tool" id="soundBtn" aria-label="Sesi aç/kapat"><svg width="28" height="28" viewBox="0 0 28 28" id="soundIcon"><path d="M4 11h5l6-5v16l-6-5H4z" fill="#fff3dc"/><path id="waves" d="M19 9c2 3 2 7 0 10M22 6c4 5 4 11 0 16" fill="none" stroke="#fff3dc" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-    <button class="tool" id="helpBtn" aria-label="Menü ve nasıl oynanır"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M9 9.5a4 4 0 1 1 5.5 3.7c-1 .5-1.5 1.2-1.5 2.3v1" fill="none" stroke="#fff3dc" stroke-width="3" stroke-linecap="round"/><circle cx="13" cy="21" r="1.8" fill="#fff3dc"/></svg></button>
+    <button class="tool" id="helpBtn" aria-label="Menü ve nasıl oynanır"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 7h16M5 13h16M5 19h16" stroke="#fff3dc" stroke-width="3" stroke-linecap="round"/></svg></button>
   </div>
   <div id="banner"></div>
 </main>
@@ -94,6 +112,11 @@
   <div class="card">
     <div class="title">Altın<br>Ocağı</div>
     <p class="sub">Taşları eşleştir, yolu aç, altını sandığa akıt.</p>
+    <button class="btn" id="playBtn">Oyna</button>
+    <button class="btn alt" id="restartBtn" style="display:none">Seviyeyi yeniden başlat</button>
+    <div class="sectionHead"><span>Seviyeler</span><span id="starTotal">★ 0</span></div>
+    <div class="levels" id="levels"></div>
+    <details class="how"><summary>Nasıl oynanır?</summary>
     <div class="howto">
       <div><svg width="26" height="26" viewBox="0 0 26 26"><rect x="1" y="7" width="7" height="12" rx="2" fill="#e8313c"/><rect x="9.5" y="7" width="7" height="12" rx="2" fill="#e8313c"/><rect x="18" y="7" width="7" height="12" rx="2" fill="#e8313c"/></svg>
         <span>Aynı renkten 3 ya da daha fazla taşı yan yana getir. Kırılan taşların yerine üstteki taşlar düşer, boşluk sütunun tepesine çıkar. Bir sütun tamamen boşalınca çakıllar ve madenci aşağı dökülür.</span></div>
@@ -104,8 +127,8 @@
       <div><svg width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="15" r="8" fill="#2a2f45"/><path d="M13 7c2-4 6-4 8-2" stroke="#c9a36a" stroke-width="2" fill="none"/><circle cx="21" cy="5" r="2.5" fill="#ffd54a"/></svg>
         <span>4'lü eşleşme roket, L/T şekli ya da 5'li bomba verir. Dokun ya da kaydır; kayaları da parçalar.</span></div>
     </div>
-    <button class="btn" id="playBtn">Oyna</button>
-    <button class="btn alt" id="restartBtn" style="display:none">Seviyeyi yeniden başlat</button>
+    </details>
+    <button class="linkbtn" id="resetBtn">İlerlemeyi sıfırla</button>
   </div>
 </div>
 
@@ -116,6 +139,7 @@
     <p id="resMsg"></p>
     <button class="btn" id="resBtn">Sonraki seviye</button>
     <button class="btn alt" id="resAlt">Bu seviyeyi tekrar oyna</button>
+    <button class="linkbtn" id="resMenu">Seviye haritası</button>
   </div>
 </div>
 
@@ -144,19 +168,21 @@ let board=[];
 let particles=[], beams=[], rings=[], texts=[];
 let selected=null, drag=null, idleT=0, hint=null;
 let quietT=0, endT=0, simActivity=0, goldAnnounced=false;
+let stuckT=0, stuckCheckT=0, stuckNow=false, stuckHinted=false, outT=0, busyT=0, extraMoves=false, extraHammer=false, resultMode='';
 const hero={};
 
 /* ---------- yardımcılar ---------- */
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
-const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let gen=0; // her yeni seviyede artar; eski seviyeden kalan animasyon zincirleri böylece durur
+const wait=ms=>{ const g=gen; return new Promise(r=>setTimeout(()=>{ if(g===gen) r(); },ms)); };
 function rrPath(g,x,y,w,h,r){ r=Math.min(r,w/2,h/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
 function rr(g,x,y,w,h,r){ rrPath(g,x,y,w,h,r); g.fill(); }
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 function levelCfg(n){
   return {
-    target: 130 + (n-1)*50,
-    moves: Math.max(20, 30 - (n-1)*2),
+    target: Math.min(360, 130 + (n-1)*45),
+    moves: Math.max(22, 30 - (n-1)*2),
     types: n>=3 ? 5 : 4,
     goldChance: Math.max(0.26, 0.40 - (n-1)*0.02),
     lavaTop: Math.max(158, 166 - (n-1)*2)
@@ -204,6 +230,7 @@ const sfx={
 /* ---------- SEVİYE KURULUMU ---------- */
 function fill(x0,y0,x1,y1,t){ for(let y=y0;y<=y1;y++) for(let x=x0;x<=x1;x++) grid[y*GW+x]=t; }
 function buildLevel(){
+  gen++;
   cfg=levelCfg(level);
   grid.fill(EMPTY); stamp.fill(0);
   for(let i=0;i<shade.length;i++) shade[i]=(Math.random()*255)|0;
@@ -226,6 +253,8 @@ function buildLevel(){
   movesLeft=cfg.moves; goldGot=0; hammers=3; hammerMode=false;
   particles=[]; beams=[]; rings=[]; texts=[];
   busy=false; selected=null; drag=null; quietT=0; endT=0; hint=null; idleT=0; goldAnnounced=false;
+  stuckT=0; stuckCheckT=0; stuckNow=false; stuckHinted=false; outT=0; busyT=0; extraMoves=false; extraHammer=false;
+  $('hammerBtn').classList.remove('pulse');
   lastHud={};
   updateHUD(true);
 }
@@ -578,7 +607,7 @@ async function activateAt(r,c){
 }
 async function useHammer(p){
   if(busy||hammers<=0||state!=='play') return;
-  hammerMode=false; busy=true; hammers--; idleT=0; hint=null;
+  hammerMode=false; busy=true; hammers--; idleT=0; hint=null; $('hammerBtn').classList.remove('pulse');
   const gx=(p.x/CS)|0, gy=(p.y/CS)|0;
   rings.push({x:p.x,y:p.y,t:0,small:true}); shake=6; sfx.boom();
   destroyRocksCircle(gx,gy,12);
@@ -1015,37 +1044,146 @@ function updateHUD(force){
   $('hammerBtn').classList.toggle('on',hammerMode);
 }
 
+/* ---------- KAYIT ---------- */
+const SAVE_KEY='altin-ocagi-save-v1';
+const Save={
+  loaded:false,
+  data:{unlocked:1,current:1,stars:{},muted:false},
+  async load(){
+    let raw=null;
+    if(window.storage&&window.storage.get){
+      try{ const r=await window.storage.get(SAVE_KEY,false); raw=r&&r.value; }catch(e){ /* anahtar yok = ilk açılış */ }
+    } else {
+      try{ raw=window.localStorage.getItem(SAVE_KEY); }catch(e){}
+    }
+    if(raw){
+      try{
+        const o=JSON.parse(raw), u=Math.max(1,o.unlocked|0);
+        const stars={}; if(o.stars&&typeof o.stars==='object') for(const k in o.stars){ const v=Math.max(0,Math.min(3,o.stars[k]|0)); if(v) stars[k]=v; }
+        this.data={unlocked:u,current:Math.min(u,Math.max(1,o.current|0)),stars,muted:!!o.muted};
+      }catch(e){}
+    }
+    this.loaded=true;
+  },
+  write(){
+    if(!this.loaded) return;
+    const str=JSON.stringify(this.data);
+    if(window.storage&&window.storage.set){
+      try{ const pr=window.storage.set(SAVE_KEY,str,false); if(pr&&pr.catch) pr.catch(()=>{}); }catch(e){}
+    } else {
+      try{ window.localStorage.setItem(SAVE_KEY,str); }catch(e){}
+    }
+  }
+};
+
 /* ---------- OYUN SONU ---------- */
+function needText(){
+  const need=[];
+  if(goldGot<cfg.target) need.push(`${cfg.target-goldGot} altın daha gerekiyordu`);
+  if(!hero.safe) need.push('madenci sandığa inemedi');
+  return need.join(', ')||'hedef tamamlanamadı';
+}
 function checkEnd(dt){
   if(state!=='play') return;
-  if(!hero.alive){ if(hero.deadT>1.4) finish(false,'Madenci lava düştü. Önce lavı kayayla soğut, sonra onun yolunu aç.'); return; }
+  if(!hero.alive){ if(hero.deadT>1.4) finish(false,'Madenci lava düştü. Önce lavı kayayla soğut, sonra onun yolunu aç.','lava'); return; }
   if(goldGot>=cfg.target&&hero.safe&&!busy){ endT+=dt; if(endT>.9) finish(true); return; }
-  if(movesLeft<=0&&!busy){
-    if(simActivity<3&&!hero.falling&&!hero.walking) quietT+=dt; else quietT=0;
-    if(quietT>2.2){
-      const need=[]; if(goldGot<cfg.target) need.push(`${cfg.target-goldGot} altın daha gerekiyordu`); if(!hero.safe) need.push('madenci sandığa inemedi');
-      finish(false,'Hamleler bitti: '+need.join(', ')+'.');
-    }
+  if(busy) return;
+  const calm=simActivity<3&&!hero.falling&&!hero.walking;
+  if(movesLeft<=0){
+    outT+=dt; quietT=calm?quietT+dt:0;
+    if(quietT>2.2||outT>9) finish(false,'Hamleler bitti: '+needText()+'.','moves');
+    return;
+  }
+  // Eşleşecek taş kalmadı mı? (hamle olsa bile oyun kilitlenmesin)
+  stuckCheckT-=dt;
+  if(stuckCheckT<=0){
+    stuckCheckT=.4; stuckNow=!findMove();
+    if(!stuckNow){ stuckT=0; stuckHinted=false; }
+  }
+  if(!stuckNow) return;
+  stuckT+=calm?dt:dt*.25;
+  if(hammers>0){
+    if(!stuckHinted&&stuckT>1){ stuckHinted=true; showBanner('Eşleşme kalmadı, kazmayı kullan!'); $('hammerBtn').classList.add('pulse'); }
+    if(stuckT>25) finish(false,'Eşleşecek taş kalmadı: '+needText()+'.','tiles');
+  } else if(stuckT>2.2){
+    finish(false,'Eşleşecek taş kalmadı: '+needText()+'.','tiles');
   }
 }
 function starSvg(on){ return `<svg viewBox="0 0 64 64" class="${on?'':'off'}"><path d="M32 4l8.6 18 19.4 2.4-14.3 13.4 3.8 19.4L32 47.6 14.5 57.2l3.8-19.4L4 24.4 23.4 22z" fill="#ffc83d" stroke="#a35a00" stroke-width="3" stroke-linejoin="round"/></svg>`; }
-function finish(win,msg){
-  state=win?'won':'lost';
+function finish(win,msg='',mode=''){
+  if(state!=='play') return;
+  state=win?'won':'lost'; resultMode=win?'won':mode; hammerMode=false; selected=null; drag=null;
+  $('hammerBtn').classList.remove('pulse');
+  const g=gen;
   const stars=win?(movesLeft>=cfg.moves*.35?3:movesLeft>=cfg.moves*.15?2:1):0;
+  if(win){
+    Save.data.stars[level]=Math.max(Save.data.stars[level]||0,stars);
+    Save.data.unlocked=Math.max(Save.data.unlocked,level+1);
+    Save.data.current=level+1;
+    Save.write();
+  }
   $('resTitle').textContent=win?'Hazine senin!':'Olmadı';
   $('stars').innerHTML=win?[0,1,2].map(i=>starSvg(i<stars)).join(''):'';
-  $('resMsg').textContent=win?`${goldGot} altın topladın, ${movesLeft} hamlen kaldı.`:msg;
-  $('resBtn').textContent=win?'Sonraki seviye':'Tekrar dene';
-  $('resAlt').style.display=win?'block':'none';
-  setTimeout(()=>{ $('result').classList.add('show'); win?sfx.win():null; },win?200:300);
+  $('resMsg').textContent=win?`${goldGot} altın topladın, ${movesLeft} hamlen kaldı. Seviye ${level+1} açıldı.`:msg;
+  let primary='Tekrar dene', alt='Baştan dene', showAlt=true;
+  if(win){ primary='Sonraki seviye'; alt='Bu seviyeyi tekrar oyna'; }
+  else if(mode==='moves'&&!extraMoves) primary='+5 hamle ile devam et';
+  else if(mode==='tiles'&&!extraHammer) primary='+2 kazma ile devam et';
+  else showAlt=false;
+  $('resBtn').textContent=primary; $('resAlt').textContent=alt; $('resAlt').style.display=showAlt?'block':'none';
+  setTimeout(()=>{ if(g!==gen||state==='play') return; $('result').classList.add('show'); if(win) sfx.win(); },win?200:300);
 }
-$('resBtn').onclick=()=>{ ensureAudio(); if(state==='won') level++; buildLevel(); $('result').classList.remove('show'); state='play'; };
-$('resAlt').onclick=()=>{ ensureAudio(); buildLevel(); $('result').classList.remove('show'); state='play'; };
-$('playBtn').onclick=()=>{ ensureAudio(); $('menu').classList.remove('show'); if(state==='menu'||state==='paused') state='play'; $('playBtn').textContent='Devam et'; $('restartBtn').style.display='block'; };
-$('helpBtn').onclick=()=>{ if(state==='play'){ state='paused'; $('menu').classList.add('show'); } };
-$('restartBtn').onclick=()=>{ if(state==='play'||state==='paused'){ buildLevel(); state='play'; $('menu').classList.remove('show'); } };
-$('soundBtn').onclick=()=>{ ensureAudio(); muted=!muted; $('waves').style.opacity=muted?.15:1; };
+function closeOverlays(){ $('result').classList.remove('show'); $('menu').classList.remove('show'); }
+function startLevel(n){
+  level=Math.max(1,Math.min(Save.data.unlocked,n|0));
+  buildLevel(); closeOverlays(); state='play';
+  Save.data.current=level; Save.write();
+}
+function resume(){ closeOverlays(); state='play'; quietT=0; outT=0; stuckT=0; stuckCheckT=0; endT=0; updateHUD(true); }
+const LOCK_SVG='<svg width="18" height="18" viewBox="0 0 18 18"><rect x="3" y="8" width="12" height="9" rx="2" fill="#fff3dc"/><path d="M5.5 8V6a3.5 3.5 0 0 1 7 0v2" fill="none" stroke="#fff3dc" stroke-width="2"/></svg>';
+function renderLevels(){
+  const d=Save.data, total=Math.max(10,Math.ceil((d.unlocked+1)/5)*5);
+  let h='';
+  for(let n=1;n<=total;n++){
+    const locked=n>d.unlocked, st=d.stars[n]||0;
+    h+=`<button class="lv${locked?' locked':''}${!locked&&n===d.current?' cur':''}" data-n="${n}" ${locked?'disabled':''} aria-label="Seviye ${n}${locked?' (kilitli)':''}">${locked?LOCK_SVG:n}<small>${locked?'':'★'.repeat(st)+'☆'.repeat(3-st)}</small></button>`;
+  }
+  $('levels').innerHTML=h;
+  $('starTotal').textContent='★ '+Object.values(d.stars).reduce((a,b)=>a+b,0);
+}
+function openMenu(){
+  renderLevels();
+  const paused=state==='paused';
+  $('playBtn').textContent=paused?'Devam et':(Save.data.current>1?`Devam et · Seviye ${Save.data.current}`:'Oyna');
+  $('restartBtn').style.display=paused?'block':'none';
+  $('result').classList.remove('show');
+  $('menu').classList.add('show');
+}
+$('resBtn').onclick=()=>{
+  ensureAudio();
+  if(resultMode==='won') startLevel(level+1);
+  else if(resultMode==='moves'&&!extraMoves){ extraMoves=true; movesLeft+=5; resume(); showBanner('+5 hamle'); }
+  else if(resultMode==='tiles'&&!extraHammer){ extraHammer=true; hammers+=2; resume(); stuckHinted=true; $('hammerBtn').classList.add('pulse'); showBanner('+2 kazma'); }
+  else startLevel(level);
+};
+$('resAlt').onclick=()=>{ ensureAudio(); startLevel(level); };
+$('resMenu').onclick=()=>{ openMenu(); };
+$('playBtn').onclick=()=>{ ensureAudio(); if(state==='paused') resume(); else startLevel(Save.data.current); };
+$('helpBtn').onclick=()=>{ if(state==='play') state='paused'; openMenu(); };
+$('restartBtn').onclick=()=>{ ensureAudio(); startLevel(level); };
+$('levels').onclick=e=>{ const b=e.target.closest('.lv'); if(!b||b.disabled) return; ensureAudio(); startLevel(+b.dataset.n); };
+let resetArm=0, resetTimer=null;
+$('resetBtn').onclick=()=>{
+  const now=Date.now();
+  if(now-resetArm>3000){ resetArm=now; $('resetBtn').textContent='Emin misin? Silmek için tekrar dokun'; clearTimeout(resetTimer); resetTimer=setTimeout(()=>{ $('resetBtn').textContent='İlerlemeyi sıfırla'; },3000); return; }
+  resetArm=0; clearTimeout(resetTimer); $('resetBtn').textContent='İlerlemeyi sıfırla';
+  Save.data={unlocked:1,current:1,stars:{},muted:muted}; Save.write();
+  level=1; state='menu'; buildLevel(); openMenu();
+};
+$('soundBtn').onclick=()=>{ ensureAudio(); muted=!muted; $('waves').style.opacity=muted?.15:1; Save.data.muted=muted; Save.write(); };
 $('hammerBtn').onclick=()=>{ if(state!=='play'||hammers<=0) return; ensureAudio(); hammerMode=!hammerMode; selected=null; if(hammerMode) showBanner('Kırılacak yere dokun'); };
+document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(state==='play'){ state='paused'; openMenu(); } Save.write(); } });
+window.addEventListener('pagehide',()=>Save.write());
 
 /* ---------- GİRİŞ ---------- */
 function logical(e){ const r=canvas.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*VW-OX, y:(e.clientY-r.top)/r.height*VH-OY}; }
@@ -1115,6 +1253,7 @@ function loop(now){
       if(t.pop>0) t.pop+=dt*5; else if(t.scale<1) t.scale=Math.min(1,t.scale+dt*5);
       if(t.fy<0){ t.vy+=1800*dt; t.fy=Math.min(0,t.fy+t.vy*dt); if(t.fy===0){ t.vy=0; t.scale=Math.min(t.scale,.94); } }
     }
+    if(busy){ busyT+=dt; if(busyT>12){ busy=false; busyT=0; } } else busyT=0;
     if(state==='play'){
       idleT+=dt;
       if(idleT>7&&!hint&&!busy) hint=findMove();
@@ -1128,7 +1267,15 @@ function loop(now){
 }
 resize();
 buildLevel();
+renderLevels();
 requestAnimationFrame(loop);
+Save.load().then(()=>{
+  muted=Save.data.muted; $('waves').style.opacity=muted?.15:1;
+  if(state!=='menu') return;
+  level=Save.data.current; buildLevel();
+  document.querySelector('details.how').open = Save.data.unlocked===1 && !Object.keys(Save.data.stars).length;
+  openMenu();
+});
 </script>
 </body>
 </html>
